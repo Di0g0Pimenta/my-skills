@@ -106,9 +106,9 @@ Quando a auditoria estiver concluída, publica o comentário tu mesmo, ou pede a
 git switch main && git pull origin main
 ```
 
-> `Fiz pull da main. Verifica se o AGENTS.md, o README.md ou os contratos de API (por exemplo, o openapi.json) ficaram desatualizados com o que entrou e propõe as correções mínimas.`
+> `Fiz pull da main. Corre codemap para atualizar os mapas das pastas alteradas, depois verifica se o AGENTS.md, o README.md ou os contratos de API (por exemplo, o openapi.json) ficaram desatualizados com o que entrou e propõe as correções mínimas.`
 
-Faz isto antes de abrires um PR novo. Um contrato desatualizado passa nos testes locais e rebenta no código do colega.
+O `codemap` só reescreve os `codemap.md` das pastas cujos ficheiros mudaram, por isso a atualização é rápida e não toca no resto do mapa. Faz isto antes de abrires um PR novo: um mapa ou um contrato desatualizado passa nos testes locais e rebenta no código do colega.
 
 ## 3. Como usar por estado do projeto
 
@@ -168,7 +168,8 @@ Isto regista a lição no `AGENTS.md` do projeto ou atualiza a skill corresponde
 | Manutenção no GitHub (PR e issue) | `run pr-audit and iss-audit, then run github-resolution` |
 | Auditar PR de colega sem sujar o branch | `Usa worktrees numa worktree temporária e corre pr-audit no PR [número]` |
 | Responder a um pedido de alteração no meu PR | `Lê a revisão do PR [número], planeia com verification-planning, implementa, corre simplify e testes e comenta no PR` |
-| Sincronizar depois de um merge na `main` | `Corre git pull origin main e verifica AGENTS.md, README.md e openapi.json` |
+| Sincronizar depois de um merge na `main` | `Corre git pull origin main, atualiza o codemap das pastas alteradas e verifica AGENTS.md, README.md e openapi.json` |
+| Mapear ou atualizar mapa do projeto | `run codemap` |
 | Explorar sem alterar código | `NÃO alteres ficheiros nem cries branches. Analisa [problema] e dá-me uma resposta pronta para enviar à equipa` |
 | Rever texto (relatório, README, PR) | `Passa humanizer em [texto] e devolve só a versão final em português de Portugal` |
 | Atualizar dependências | `run pr-bump and release` |
@@ -235,7 +236,9 @@ O `freebuff` não tem hooks automáticos, ao contrário dos outros CLIs. A captu
 
 Por isso, na primeira sessão em cada repositório, antes do trabalho a sério:
 
-> `Lê a estrutura do repositório e grava no ai-memory uma página curta de arranque: arquitetura em cinco linhas, comandos reais de build, testes e lint, convenções de código e ficheiros que não devem ser alterados.`
+> `Corre codemap para mapear o repositório e grava no ai-memory a arquitetura, comandos e regras do projeto.`
+
+O `codemap` faz o trabalho pesado de ler o código e escrever os mapas por pasta; o `ai-memory` guarda a versão curta que as sessões seguintes recuperam sem voltar a explorar tudo. Se já tiveres um `AGENTS.md`, o `codemap` acrescenta-lhe a secção `## Repository Map` e o agente passa a ler o mapa no arranque de cada sessão.
 
 Essa página fica no workspace do projeto e as sessões seguintes recuperam-na com `memory_query` ou `memory_recent`. Repete a gravação quando a arquitetura mudar de forma significativa, por exemplo depois de entrar uma migração grande.
 
