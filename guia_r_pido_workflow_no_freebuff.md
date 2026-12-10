@@ -1,112 +1,187 @@
-# Guia Rápido: Workflow de Agentes no `freebuff` (WSL Arch)
+# Guia rápido: workflow de agentes no `freebuff` (WSL Arch)
 
-## 1. Rotina Diária (Antes de abrir o agente)
+## 1. Rotina diária (antes de abrir o agente)
 
-1. No terminal, verifique quais repositórios têm fila aberta:
+1. Vê que repositórios têm fila aberta:
    ```zsh
    ghpending
    ```
-2. Entre na pasta do projeto escolhido:
+2. Entra na pasta do projeto escolhido:
    ```zsh
-   cd ~/Documentos/<nome-do-projeto>
+   cd ~/Documentos/[nome-do-projeto]
    ```
-3. Inicie o agente:
-   * **Nova sessão:** `freebuff`
-   * **Continuar sessão anterior:** `freebuff --continue`
-   * **Abrir apontando o diretório:** `freebuff --cwd ~/Documentos/<nome-do-projeto>`
-4. **Dica de cópia no terminal:** Como a interface do `freebuff` captura o clique do mouse, segure **`Shift`**, selecione o texto com o mouse e pressione **`Ctrl+Shift+C`**.
+3. Abre o agente:
+   * Sessão nova: `freebuff`
+   * Continuar a sessão anterior: `freebuff --continue`
+   * Apontar o diretório na abertura: `freebuff --cwd ~/Documentos/[nome-do-projeto]`
+4. Copiar texto do terminal: a interface do `freebuff` captura o clique do rato, por isso segura em `Shift`, seleciona com o rato e prime `Ctrl+Shift+C`.
+5. Escreve os placeholders entre parênteses retos, `[nome]`, em vez de sinais de menor e maior. O terminal do WSL trunca o texto quando aparecem `<` e `>`, e a regra está no `~/.agents.md`.
 
----
+## 2. Como usar por tipo de tarefa
 
-## 2. Como Usar por Tipo de Tarefa
+### Criar uma feature nova
 
-### Criar uma Feature Nova
-* **Feature pequena ou média (no branch atual):**
-  1. **Trave o escopo e os testes primeiro (sem escrever código):**
-     > `Use verification-planning para planejar [descreva a feature]. Liste quais arquivos serão alterados e quais testes vão provar que funciona. Aguarde minha aprovação antes de codar.`
-  2. **Depois de aprovar o plano, execute e enxugue o código:**
-     > `Implemente o plano aprovado com testes. Ao final, rode simplify para remover complexidade desnecessária e rode os checks do projeto.`
-* **Feature grande ou experimental (sem sujar o branch principal):**
-  > `Use worktrees para criar um branch isolado, depois use deepwork para implementar [descreva a feature] com testes completos.`
+**Pequena ou média (no branch atual)**
 
-### Corrigir um Bug ou Erro
-* **Se o bug já está numa Issue do GitHub:**
-  > `run iss-audit, then run github-resolution`
-* **Se você descobriu o erro agora no terminal ou navegador (sem Issue):**
-  > `Ocorreu este erro: [cole o stack trace ou descreva o comportamento]. Primeiro escreva um teste de regressão que falhe reproduzindo o problema. Rode o teste para confirmar a falha, aplique a correção mínima (sem refatorar código não relacionado) e rode a suíte completa.`
+1. Fecha o escopo e os testes antes de escrever código:
+   > `Usa verification-planning para planeares [descreve a feature]. Diz-me que ficheiros vão mudar e que testes provam que funciona. Aguarda a minha aprovação antes de escreveres código.`
+2. Depois de aprovares o plano:
+   > `Implementa o plano aprovado com testes. No fim, corre simplify para tirar complexidade desnecessária e corre os checks do projeto.`
 
-### Refatorar e Limpar Código
-* **Entender código complexo antes de mexer:**
+**Grande ou experimental (fora do branch principal)**
+
+> `Usa worktrees para criar um branch isolado e depois usa deepwork para implementares [descreve a feature] com testes completos.`
+
+### Corrigir um bug ou erro
+
+**Bug que já está numa issue do GitHub**
+
+> `run iss-audit, then run github-resolution`
+
+**Bug que descobriste agora no terminal ou no browser, sem issue**
+
+> `Ocorreu este erro: [cola o stack trace ou descreve o comportamento]. Primeiro escreve um teste de regressão que falhe e reproduza o problema. Corre o teste para confirmar a falha, aplica a correção mínima sem refatorar código não relacionado e corre a suíte completa.`
+
+### Refatorar e limpar código
+
+* Perceber código complexo antes de mexer:
   > `run codemap`
-* **Enxugar código recém-escrito e remover abstrações desnecessárias:**
+* Enxugar código recém-escrito e tirar abstrações desnecessárias:
   > `run simplify`
-* **Reorganizar arquitetura com validação pós-mudança:**
+* Reorganizar a arquitetura com validação depois da mudança:
   > `run improve-codebase-architecture, then run post-refactor`
 
----
+### Explorar um problema sem tocar no código (modo read-only)
 
-## 3. Como Usar por Estado do Projeto
+Para análise técnica, comparação de alternativas ou uma resposta que vais enviar à equipa, usa sempre o mesmo formato:
 
-### Cenário A: Projeto Novo (começando do zero)
-1. Crie o diretório e inicialize o Git:
+> `NÃO alteres ficheiros nem cries branches. Analisa [problema], compara alternativas e dá-me uma resposta pronta para enviar à equipa.`
+
+Serve para revisões de arquitetura, escolhas de biblioteca e dúvidas de comportamento em que queres o raciocínio do agente e não um diff. Se a sessão já tem trabalho a meio, confirma no início o branch atual: o agente não deve mudar de branch por iniciativa própria.
+
+### Rever texto: relatórios, READMEs e descrições de PR
+
+> `Passa humanizer neste texto: [relatório, secção do README ou descrição do PR]. Mantém os factos e o tom e devolve só a versão final em português de Portugal.`
+
+Útil antes de entregar um relatório académico, atualizar o README de um projeto ou escrever a descrição de um PR. Em modo ficheiro, o `humanizer` grava a versão nova e deixa os blocos de código e os comandos intactos.
+
+### Trabalho em equipa e projetos académicos
+
+**Auditar PRs de colegas sem sujar o branch atual**
+
+Trabalha sempre numa worktree temporária. O branch em que estás, com o teu trabalho a meio, fica intocado.
+
+1. Cria a worktree e corre a auditoria:
+   > `Usa worktrees para criar uma worktree temporária a partir da main e corre pr-audit no PR [número]. Não alteres o branch atual nem o working tree.`
+2. Percebe as dependências entre PRs antes de opinar sobre a ordem de merge:
+   > `Verifica se os PRs [números] dependem uns dos outros: ficheiros partilhados, migrações, ordem de merge segura e o que parte se um entrar antes do outro.`
+3. Valida o que o CI do colega pode não cobrir:
+   > `Na worktree, aplica o PR [número], corre o build, os testes e o seed da base de dados. Diz-me o resultado exato de cada comando.`
+4. Prepara o comentário de review:
+   > `Prepara o comentário de review do PR [número] em português de Portugal: um parágrafo de resumo, os riscos que viste, os pedidos de alteração concretos com ficheiro e linha, e o que aprovas. Não publiques ainda.`
+5. Limpa a worktree no fim. Confirma o que existe antes de apagar:
+   ```zsh
+   git worktree list
+   git worktree remove ../[nome-do-projeto]-pr[número]
+   ```
+
+Quando a auditoria estiver concluída, publica o comentário tu mesmo, ou pede ao agente para o fazer com `gh pr comment [número] --body-file [caminho]`, depois de leres o texto.
+
+**Responder a pedidos de alteração nos meus PRs**
+
+1. Lê a revisão e decompõe-na:
+   > `Lê a revisão do PR [número] com gh pr view --comments e lista cada pedido de alteração com o ficheiro e a linha a que se refere. Separa o que é obrigatório do que é sugestão.`
+2. Planeia antes de mexer no código:
+   > `Usa verification-planning para planeares as alterações pedidas no PR [número]. Mostra-me o plano e os testes que vão provar cada correção. Aguarda aprovação.`
+3. Implementa no branch do PR:
+   > `Implementa o plano aprovado no branch do PR [número], sem tocar em código fora do pedido.`
+4. Enxuga e valida:
+   > `Corre simplify, depois a suíte de testes e o lint. Mostra-me o resultado completo.`
+5. Fecha o ciclo no PR e devolve a bola ao revisor:
+   > `Escreve e publica um comentário no PR [número] a resumir o que mudou ponto por ponto e marca o revisor [@utilizador]. Não faças merge: o merge pertence ao revisor.`
+
+**Sincronizar depois do merge de um colega na `main`**
+
+```zsh
+git switch main && git pull origin main
+```
+
+> `Fiz pull da main. Verifica se o AGENTS.md, o README.md ou os contratos de API (por exemplo, o openapi.json) ficaram desatualizados com o que entrou e propõe as correções mínimas.`
+
+Faz isto antes de abrires um PR novo. Um contrato desatualizado passa nos testes locais e rebenta no código do colega.
+
+## 3. Como usar por estado do projeto
+
+### Cenário A: projeto novo, a começar do zero
+
+1. Cria o diretório e inicializa o Git:
    ```zsh
    mkdir -p ~/Documentos/novo-projeto && cd ~/Documentos/novo-projeto && git init
    ```
-2. Abra o `freebuff` e peça para preparar o contrato local antes de escrever código:
-   > `Crie o arquivo AGENTS.md na raiz deste projeto definindo a stack, os comandos de build, testes e lint, além das regras de escopo.`
-3. Planeje a primeira entrega antes de codar:
-   > `Run verification-planning para definir como vamos validar a primeira funcionalidade antes de implementar.`
+2. Abre o `freebuff` e prepara o contrato local antes de escrever código:
+   > `Cria o ficheiro AGENTS.md na raiz deste projeto com a stack, os comandos de build, testes e lint, e as regras de escopo.`
+3. Planeia a primeira entrega:
+   > `Usa verification-planning para definires como vamos validar a primeira funcionalidade antes de implementar.`
 
-### Cenário B: Projeto em Andamento (já existe, mas ainda não tem `AGENTS.md`)
-1. Entre na pasta do projeto e abra o `freebuff`.
-2. Peça ao agente para mapear a arquitetura e criar o contrato local:
-   > `Run codemap para mapear a estrutura deste repositório e crie um AGENTS.md na raiz com os comandos reais de build, testes, lint e os ficheiros sensíveis que nunca devem ser alterados.`
-3. Rode a primeira auditoria sem aplicar mudanças:
-   > `Run pr-audit and iss-audit`
+### Cenário B: projeto em andamento sem `AGENTS.md`
 
-### Cenário C: Projeto Já Configurado (manutenção de PRs, Issues e Releases)
-* **Dia normal (auditar tudo e resolver um ticket por vez com teste de regressão antes):**
+1. Entra na pasta do projeto e abre o `freebuff`.
+2. Mapeia a arquitetura e cria o contrato local:
+   > `Corre codemap para mapear a estrutura deste repositório e cria um AGENTS.md na raiz com os comandos reais de build, testes e lint e os ficheiros sensíveis que nunca devem ser alterados.`
+3. Corre a primeira auditoria sem aplicar mudanças:
+   > `run pr-audit and iss-audit`
+
+### Cenário C: projeto já configurado (PRs, issues e releases)
+
+* Dia normal, a auditar tudo e a resolver um ticket de cada vez com teste de regressão antes:
   > `run pr-audit and iss-audit, then run github-resolution`
-* **Apenas auditar sem tocar no código:**
+* Apenas auditar, sem tocar no código:
   > `run pr-audit and iss-audit`
-* **Dia de atualizações de dependências (Dependabot / Renovate):**
+* Auditar PRs de colegas sem sujar o branch atual:
+  > `Usa worktrees para criar uma worktree temporária e corre pr-audit no PR [número]. Verifica se depende de outros PRs abertos, testa o build e o seed e prepara o comentário de review. No fim, remove a worktree.`
+* Responder a um pedido de alteração no meu PR:
+  > `Lê a revisão do PR [número], usa verification-planning para planeares as alterações, implementa, corre simplify e os testes e publica um comentário a marcar o revisor [@utilizador]. Não faças merge.`
+* Depois de um colega fazer merge na `main`:
+  > `Corre git pull origin main e verifica se o AGENTS.md, o README.md ou os contratos de API ficaram desatualizados.`
+* Dia de atualizações de dependências (Dependabot ou Renovate):
   > `run pr-bump and release`
-* **Auditoria profunda de segurança (supply chain, segredos, injeções):**
+* Auditoria profunda de segurança (supply chain, segredos, injeções):
   > `run security-audit`
-* **Validar e publicar nova versão (só cria tag com testes/CI verdes):**
+* Validar e publicar uma versão nova (só cria tag com testes e CI verdes):
   > `run release`
 
-### Cenário D: Fechar o Ciclo (Kaizen / Melhoria Contínua)
-Sempre que o agente errar um comando, demorar demais ou esbarrar numa armadilha do ambiente, rode antes de encerrar a sessão:
+### Cenário D: fechar o ciclo (Kaizen)
+
+Sempre que o agente errar um comando, demorar demasiado ou esbarrar numa armadilha do ambiente, corre antes de fechar a sessão:
+
 > `run reflect`
 
-Isso registra a lição no `AGENTS.md` do projeto ou atualiza a skill correspondente em `~/Documentos/my-skills/`.
+Isto regista a lição no `AGENTS.md` do projeto ou atualiza a skill correspondente em `~/Documentos/my-skills/`.
 
----
+## 4. Tabela rápida de comandos
 
-## 4. Tabela Rápida de Comandos
-
-| O que você quer fazer | O que digitar no `freebuff` |
+| Queres | Escreve no `freebuff` |
 | :--- | :--- |
-| **Feature nova (planejada)** | `Use verification-planning para [feature]` → depois `Implemente e rode simplify` |
-| **Feature grande (isolada)** | `Use worktrees e deepwork para [feature]` |
-| **Bug local (sem Issue)** | `Escreva um teste que reproduza [erro], confirme a falha e faça a correção mínima` |
-| **Manutenção GitHub (PR + Issue)** | `run pr-audit and iss-audit, then run github-resolution` |
-| **Atualizar dependências** | `run pr-bump and release` |
-| **Limpar código recém-feito** | `run simplify` |
-| **Auditoria de segurança** | `run security-audit` |
-| **Publicar versão** | `run release` |
-| **Salvar lição aprendida (Kaizen)** | `run reflect` |
-
----
+| Feature nova, planeada | `Usa verification-planning para [feature]` e depois `Implementa e corre simplify` |
+| Feature grande, isolada | `Usa worktrees e deepwork para [feature]` |
+| Bug local sem issue | `Escreve um teste que reproduza [erro], confirma a falha e faz a correção mínima` |
+| Manutenção no GitHub (PR e issue) | `run pr-audit and iss-audit, then run github-resolution` |
+| Auditar PR de colega sem sujar o branch | `Usa worktrees numa worktree temporária e corre pr-audit no PR [número]` |
+| Responder a um pedido de alteração no meu PR | `Lê a revisão do PR [número], planeia com verification-planning, implementa, corre simplify e testes e comenta no PR` |
+| Sincronizar depois de um merge na `main` | `Corre git pull origin main e verifica AGENTS.md, README.md e openapi.json` |
+| Explorar sem alterar código | `NÃO alteres ficheiros nem cries branches. Analisa [problema] e dá-me uma resposta pronta para enviar à equipa` |
+| Rever texto (relatório, README, PR) | `Passa humanizer em [texto] e devolve só a versão final em português de Portugal` |
+| Atualizar dependências | `run pr-bump and release` |
+| Limpar código recém-escrito | `run simplify` |
+| Auditoria de segurança | `run security-audit` |
+| Publicar versão | `run release` |
+| Guardar lição aprendida (Kaizen) | `run reflect` |
 
 ## 5. Onde vivem as skills
 
-O `freebuff` lê as skills de **`~/.agents/skills`**. Cada entrada é um symlink
-para uma pasta deste repositório (`~/Documentos/my-skills/NOME`), pelo que uma
-edição aqui chega imediatamente a todas as ferramentas.
+O `freebuff` lê as skills de **`~/.agents/skills`**. Cada entrada é um symlink para uma pasta deste repositório (`~/Documentos/my-skills/NOME`), por isso uma edição aqui chega logo a todas as ferramentas.
 
-* Regras globais do agente: `~/.agents.md`
+* Regras globais do agente: `~/.agents.md`, incluindo a regra de escrever `[nome]` em vez de `<nome>` nos placeholders.
 * Servidores MCP: `~/.agents/mcp.json`
 * Configuração e histórico do `freebuff`: `~/.config/manicode/`
 
@@ -116,7 +191,7 @@ edição aqui chega imediatamente a todas as ferramentas.
 for p in ~/.agents/skills/*; do [ -e "$p" ] || printf 'broken: %s\n' "$p"; done
 ```
 
-**Verificar quais skills do repositório o `freebuff` vê:**
+**Verificar que skills do repositório o `freebuff` vê:**
 
 ```zsh
 for d in ~/Documentos/my-skills/*/; do
@@ -125,29 +200,22 @@ for d in ~/Documentos/my-skills/*/; do
 done
 ```
 
-O `agent-browser` fica deliberadamente fora da lista para não poluir o menu de
-skills. Para o activar: `ln -s ~/Documentos/my-skills/agent-browser ~/.agents/skills/agent-browser`.
+O `agent-browser` fica de fora da lista para não poluir o menu de skills. Para o ativar: `ln -s ~/Documentos/my-skills/agent-browser ~/.agents/skills/agent-browser`.
 
-O `freebuff` lê as skills no arranque da sessão: depois de criar ou renomear
-uma, abra uma sessão nova.
-
----
+O `freebuff` lê as skills no arranque da sessão, portanto depois de criar ou renomear uma abre uma sessão nova.
 
 ## 6. Memória do projeto (ai-memory)
 
-O `ai-memory` já está instalado e **já está ligado ao `freebuff`** através de
-`~/.agents/mcp.json`, por isso não há nada para configurar: as ferramentas
-`memory_*` ficam disponíveis em qualquer sessão.
+O `ai-memory` está instalado e ligado ao `freebuff` através do `~/.agents/mcp.json`. Não há nada para configurar: as ferramentas `memory_*` aparecem em qualquer sessão.
 
 | Componente | Caminho |
 | :--- | :--- |
 | Binário | `~/.local/bin/ai-memory` |
 | Serviço (systemd do utilizador) | `ai-memory.service` |
 | Servidor MCP HTTP | `http://127.0.0.1:49374/mcp` |
-| Dados (wiki, base de dados, config) | `~/.local/share/ai-memory` |
+| Dados (wiki, base de dados, configuração) | `~/.local/share/ai-memory` |
 
-**Se as ferramentas de memória não aparecerem**, o mais provável é o serviço
-estar parado:
+**Se as ferramentas de memória não aparecerem**, o mais provável é o serviço estar parado:
 
 ```zsh
 systemctl --user status ai-memory     # deve dizer "active (running)"
@@ -155,36 +223,37 @@ systemctl --user start ai-memory      # se estiver parado
 ai-memory status                      # contagens, caminhos, versão
 ```
 
-**Como usar no dia a dia**, sem comandos:
+**Como usar no dia a dia**, sem comandos decorados:
 
-> `Consulta a memória do ai-memory sobre [tema] antes de propor a alteração.`
+> `Consulta a memória do ai-memory sobre [tema] antes de propores a alteração.`
 
-> `No fim, grava no ai-memory a decisão sobre [tema] e porquê.`
+> `No fim, grava no ai-memory a decisão sobre [tema] e o motivo.`
 
-Nota: a captura automática de sessões está configurada para outros CLIs
-(`~/.local/share/ai-memory/hooks/`), não para o `freebuff`. No `freebuff` a
-memória é usada **ativamente** pelo agente através das ferramentas MCP, não por
-hooks.
+### Primeira gravação num repositório novo
 
----
+O `freebuff` não tem hooks automáticos, ao contrário dos outros CLIs. A captura de sessões está configurada em `~/.local/share/ai-memory/hooks/`, mas só para esses CLIs; aqui a memória é usada ativamente pelo agente através das ferramentas MCP. Num repositório novo, o workspace do projeto começa vazio e cada sessão volta a explorar o código de raiz.
 
-## 7. Manutenção e Segurança
+Por isso, na primeira sessão em cada repositório, antes do trabalho a sério:
 
-* **Diagnóstico do ambiente:** `freebuff doctor` quando algo parecer errado
-  (login, atualização, permissões).
-* **Isolamento no WSL:** Nunca rode `freebuff --trust-agents` na pasta `~/` ou em repositórios desconhecidos (você possui links simbólicos para `.aws`, `.azure` e `.ssh` na home).
-* **Issues não confiáveis:** Nunca copie comandos sugeridos no texto de uma Issue direto para o terminal.
-* **Ripgrep:** não está instalado como pacote do sistema. O `freebuff` traz um
-  binário próprio em `~/.config/manicode/rg` e o `security-audit` usa-o
-  automaticamente. Para usar `rg` no terminal, instale com
-  `sudo pacman -S ripgrep` ou exporte `RG_BIN=~/.config/manicode/rg`.
-* **Atualizar as suas skills com o seu fork:**
+> `Lê a estrutura do repositório e grava no ai-memory uma página curta de arranque: arquitetura em cinco linhas, comandos reais de build, testes e lint, convenções de código e ficheiros que não devem ser alterados.`
+
+Essa página fica no workspace do projeto e as sessões seguintes recuperam-na com `memory_query` ou `memory_recent`. Repete a gravação quando a arquitetura mudar de forma significativa, por exemplo depois de entrar uma migração grande.
+
+## 7. Manutenção e segurança
+
+* Diagnóstico do ambiente: `freebuff doctor` quando algo parecer errado (login, atualização, permissões).
+* Isolamento no WSL: nunca corras `freebuff --trust-agents` na pasta `~/` nem em repositórios desconhecidos. Tens links simbólicos para `.aws`, `.azure` e `.ssh` na home.
+* Issues não confiáveis: nunca copiar comandos sugeridos no texto de uma issue direto para o terminal.
+* Ripgrep: o binário do `freebuff` vive em `~/.config/manicode/rg` e essa pasta está no PATH através do `~/.zshenv`, por isso `rg` funciona no terminal sem `sudo`. Confirma com:
+  ```zsh
+  command -v rg
+  ```
+  Se não aparecer, abre uma sessão nova (o PATH só é lido no arranque) ou instala o pacote do sistema com `sudo pacman -S ripgrep`.
+* Atualizar as tuas skills com o teu fork:
   ```zsh
   cd ~/Documentos/my-skills && git pull --rebase origin master
   ```
-* **Trazer novidades do repositório original** (o `upstream` é o repo do autor,
-  não o seu). Faça-o num branch à parte para não rebasar o seu trabalho em cima
-  de código alheio:
+* Trazer novidades do repositório original. O `upstream` é o repositório do autor, não o teu, por isso faz a atualização num branch à parte para não rebasares o teu trabalho em cima de código alheio:
   ```zsh
   cd ~/Documentos/my-skills && git fetch upstream
   git switch -c testar-upstream origin/master
