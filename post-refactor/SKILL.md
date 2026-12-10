@@ -138,15 +138,19 @@ them small and run the relevant focused gate after each batch.
 
 ## Specialist routing
 
-- Use `@explorer` for broad changed-surface mapping when the range touches many
-  files.
-- Use `@oracle` for code review, maintainability, security, or flake-risk review
-  of the changed surface. Pass the diff/range without pre-judging findings,
-  forbid nested subagents, and require a one-line note for any concern set
-  aside as out-of-scope.
-- Use `@fixer` only after findings are accepted and bounded implementation work
-  is clear.
-- Use `@designer` only for user-visible UI/UX regressions.
+Where the harness exposes subagents, route the work; otherwise do it directly in
+this session, one concern at a time.
+
+- Use a broad structural scan for changed-surface mapping when the range touches
+  many files.
+- Use an independent review pass for code review, maintainability, security, or
+  flake-risk review of the changed surface. Pass the diff/range without
+  pre-judging findings, forbid nested subagents, and require a one-line note for
+  any concern set aside as out-of-scope.
+- Start fixing only after findings are accepted and the bounded implementation
+  work is clear.
+- Treat user-visible UI/UX regressions as a separate concern with their own
+  review, not as incidental cleanup.
 
 ## Output format
 

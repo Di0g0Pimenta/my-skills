@@ -47,16 +47,17 @@ Before creating this file—and before planning or delegation—inspect the exis
 !.slim/deepwork/**
 ```
 
-These rules keep deepwork state git-local while allowing OpenCode to read it.
+These rules keep deepwork state git-local while leaving it readable to agent
+search tools.
 
 Do not follow a rigid template. Choose whatever markdown structure best fits the
 work. The file only needs to remain useful as persistent session state and should
 capture, as applicable:
 
 - current goal and understanding;
-- researched, factual context from `@librarian` to avoid oracle doing its own
-  research;
-- plan drafts, Oracle review budget/gates, and review notes;
+- researched, factual context gathered up front, so the reviewer does not repeat
+  discovery;
+- plan drafts, review budget/gates, and review notes;
 - implementation phases and status;
 - validation results;
 - unresolved questions, blockers, and follow-ups.
@@ -71,15 +72,15 @@ reference local files by path rather than copying their contents.
 - create a phased implementation/delegation plan;
 - before dispatch, choose a small number of coherent implementation phases from
   the work's dependencies and natural delivery boundaries; do not split work
-  merely to reduce an Oracle review's scope;
-- before execution, define coherent delivery phases and make an `@oracle` review
-  mandatory after each one; record the phase order, specialist ownership, gate
-  order, and one-line gate rationale in the deepwork file; share a compact
+  merely to reduce a review's scope;
+- before execution, define coherent delivery phases and make an independent
+  review mandatory after each one; record the phase order, specialist ownership,
+  gate order, and one-line gate rationale in the deepwork file; share a compact
   version with the user;
 - before dispatching phase 1, record a compact **pre-flight conflict table** in
   the deepwork file for every pair of phases/lanes sharing a file or interface
   (producer, consumer, conflict check) rather than a bare "no conflicts" note;
-- before starting each phase, replace the OpenCode todo list with actionable
+- before starting each phase, replace the session todo list with actionable
   delivery todos for that phase only;
 
 ## Phase Execution
@@ -102,17 +103,17 @@ Use the scheduler model throughout:
 ## Phase Gate and Commit
 
 - after each planned phase, run relevant validation, update the deepwork file,
-  then request its planned `@oracle` gate before continuing;
-- before its planned Oracle gate, record relevant accepted research and file
-  references so Oracle reviews established context rather than repeating
+  then request its planned independent review gate before continuing;
+- before its planned review gate, record relevant accepted research and file
+  references so the reviewer checks established context rather than repeating
   discovery;
 - record the phase goal, changed paths, validation evidence, and the specific
   decision or risk to review in the deepwork file; hand diffs/briefs to
-  subagents by file path rather than pasting accumulated session history into
+  subagents — where the harness exposes them — by file path rather than pasting accumulated session history into
   prompts, do not pre-judge findings for reviewers, and forbid reviewers from
   spawning nested subagents;
 - when the phase changes module boundaries, dependency direction, or file
-  placement, run an `@explorer` structure scan in parallel with the Oracle gate;
+  placement, run a structural scan in parallel with the review gate;
 - reconcile review findings, perform one bounded remediation pass for material
   issues, and validate that pass with focused evidence; if a fix loop stalls
   after repeated attempts on the same worker (3 failed attempts), stop and
@@ -124,43 +125,45 @@ Use the scheduler model throughout:
 - create a focused commit when the phase is an independently valid delivery
   boundary before starting the next phase;
 
-### Oracle Re-Reviews
+### Review Re-Runs
 
-Every planned Oracle gate has one initial review and may have at most two
-re-reviews. Request a re-review only when the remediation materially changes
+Every planned review gate has one initial review and may have at most two
+re-runs. Request a re-run only when the remediation materially changes
 the reviewed decision or risk, or when the original concern cannot be verified
 with focused evidence. Do not spend a re-review on a mechanical or
 already-verified change.
 
-State the attempt in every Oracle prompt, for example:
+State the attempt in every review prompt, for example:
 
 ```text
 Gate 2 — review attempt 2 of 3 (1 re-review remaining)
 ```
 
-For re-reviews, tell Oracle to prioritize unresolved material findings, risks
+For re-runs, tell the reviewer to prioritize unresolved material findings, risks
 introduced by remediation, and whether prior findings are resolved. It must not
 reopen accepted, unchanged, or resolved concerns. When the two re-reviews are
 exhausted, record any remaining material risk or blocker in the deepwork file
 and ask the user whether to accept the risk, change scope, or authorize an
 exceptional additional review.
 
-## Designer Handoff Guardrail
+## UI Handoff Guardrail
 
-When a deepwork phase includes `@designer`, treat the delivered UI/UX as
+When a deepwork phase produces user-facing UI, treat the delivered design as
 accepted design intent for later phases. Record any important design decisions in
 the deepwork file before continuing.
 
-After designer work:
+After that phase:
 
 - preserve layout, rhythm, hierarchy, motion, spacing, color, affordances,
   responsiveness, and component feel;
 - review and improve user-facing copy with grounded, normal wording, but do not
   change visual structure or interaction intent;
-- route follow-up visual, responsive, motion, hierarchy, polish, or
-  component-feel changes back to `@designer`;
-- use `@fixer` only for bounded mechanical follow-up that preserves the design
-  exactly, such as wiring, tests, type fixes, or non-visual behavior changes;
+- if the harness exposes a UI specialist, route follow-up visual, responsive,
+  motion, hierarchy, polish, or component-feel changes to it;
+- otherwise treat those changes as a separate, explicitly requested task
+  instead of folding them into mechanical follow-up;
+- bundled mechanical follow-up — wiring, tests, type fixes, non-visual behaviour
+  — must preserve the design exactly;
 - if design intent must change, record why in the deepwork file before changing
   it.
 

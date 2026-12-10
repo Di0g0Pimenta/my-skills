@@ -1,36 +1,46 @@
-# src/skills/simplify/
+# simplify/
 
 ## Responsibility
 
-- Provide a behavior-preserving refactoring skill contract that constrains code cleanup to clarity-focused,
-  low-risk changes.
-- Define explicit quality gates (understand-before-edit, behavior parity, incremental simplification, rollback-friendly diffs)
-  for any simplification task.
-- Ship only metadata; no local runtime state machine is kept in this directory.
+- Provide a behaviour-preserving refactoring skill contract that constrains
+  code cleanup to clarity-focused, low-risk changes.
+- Define explicit quality gates — understand before editing, behaviour parity,
+  incremental simplification, rollback-friendly diffs — for any simplification
+  task.
+- Ship metadata only: no runtime state machine, no scripts, no local state.
 
 ## Design
 
-- Contract layer: `SKILL.md` is the executable prompt specification with explicit phases:
+- Contract layer: `SKILL.md` is the prompt specification, organised in explicit
+  phases:
   - pre-change understanding
   - simplification candidate selection
   - incremental transformation and verification
   - final review checklist.
-- Documentation layer: `README.md` explains intent, source provenance, and plugin install behavior.
-- Policy model is declarative (`description`, allowed usage, checklist) consumed by the OpenCode skill executor,
-  without helper scripts or plugin code dependencies.
+- Documentation layer: `README.md` records intent, source provenance, and how
+  the skill is installed on this machine.
+- The policy model is declarative — `description`, allowed usage, checklist —
+  and is consumed by whichever agent reads the skill. There are no helper
+  scripts or code dependencies to install.
 
 ## Flow
 
-- Agent discovery resolves `src/skills/simplify` as a custom skill entrypoint, then reads `SKILL.md` at runtime.
-- Runtime behavior is gated by `src/cli/custom-skills.ts` (`allowedAgents: ['oracle']`) and by skill permissions
-  computed in `getSkillPermissionsForAgent()`.
-- In practice the workflow is read-only and context-driven: simplify instructions require understanding of callers,
-  edge cases, and tests before mutation, then apply local, scoped refactors with validation.
-- Consumers (Fixer/Oracle/Reviewer tasks) rely on this contract as operational constraints, not as executable TypeScript.
+- Discovery: `~/.agents/skills/simplify` is a symlink to this directory, so
+  freebuff finds `SKILL.md` at session start and loads its description.
+- Execution: the agent reads the full `SKILL.md` when the task matches, then
+  follows the phases in order. Nothing is enforced by code, so the gates are
+  only as strong as the agent following them.
+- The workflow is read-only until understanding is established: it requires
+  inspecting callers, edge cases, and tests before mutating anything, then
+  applies local, scoped refactors with validation after each step.
+- Consumers are ordinary coding sessions; there is no reviewer or orchestrator
+  process wired in.
 
 ## Integration
 
-- Installed by plugin installer (`installCustomSkills`) using `src/cli/install.ts` via `installCustomSkill()`.
-- Permission surface is enforced by hook layer in `src/hooks/filter-available-skills/index.ts` (`permissionRules`).
-- Release integrity: `scripts/verify-release-artifact.ts` checks for `src/skills/simplify/SKILL.md` in package tarballs.
-- Operationally paired with codemap/fixer flows in `src/index.ts` orchestrations for post-feature readability hardening.
+- Installed as a per-skill symlink from `~/.agents/skills`, alongside the rest
+  of this repository.
+- Adapted from Addy Osmani's `code-simplification` skill; upstream differences
+  are reviewed manually, since there is no automated sync.
+- Operationally paired with `post-refactor` (checks the changed surface after
+  the fact) and `verification-planning` (defines the evidence before the edit).

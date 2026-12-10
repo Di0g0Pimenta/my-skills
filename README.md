@@ -7,68 +7,71 @@
 > people's skills verbatim: they carry someone else's assumptions, paths, and
 > credentials layout.
 
-Single master repository for my agent skills, shared across every AI agent CLI
-on this machine. Each harness's `skills/` directory stays a **real directory**
-whose entries are symlinks into this repo — so one edit here reaches all of them.
+Single master repository for my agent skills. The only harness on this machine
+is **freebuff**, and it loads skills from `~/.agents/skills` — a real directory
+whose entries are symlinks into this repo, so one edit here reaches every skill
+freebuff sees.
 
 ## Layout
 
 Flat: one directory per skill, each with a `SKILL.md`.
 
-## Consumers
+## Where freebuff reads things
 
-| Harness | Skills directory | How it links |
+| What | Path | Notes |
 | --- | --- | --- |
-| Claude Code | `~/.claude/skills` | per-skill symlinks |
-| Codex | `~/.codex/skills` | per-skill symlinks |
-| opencode | `~/.config/opencode/skills` | real dir: per-skill symlinks + opencode-only entries |
-| opencode (checkout) | `~/opencode/.opencode/skills` | per-skill symlinks |
-| Kimi | `~/.kimi-code/skills` | whole-dir symlink → this repo |
-| shared | `~/.agents/skills` | per-skill symlinks |
-| alias | `~/skills` | symlink → `~/.claude/skills` |
+| Skills | `~/.agents/skills` | real dir; one symlink per skill pointing into the repo |
+| Global agent rules | `~/.agents.md` | regular file, not managed here |
+| MCP servers | `~/.agents/mcp.json` | currently `ai-memory` |
+| freebuff config and history | `~/.config/manicode/` | `settings.json`, credentials, `projects/NAME/chats` |
+| Repo checkout | `~/Documentos/my-skills` | this repo |
 
-Per-skill symlinks rather than replacing each `skills/` with one directory
-symlink: the harness directories also hold entries that must **not** live here
-(see below), and per-skill links let those sit alongside untouched.
+freebuff reloads skills at session start: open a new session after adding,
+renaming, or removing one.
+
+Per-skill symlinks rather than one whole-directory symlink: `~/.agents/skills`
+also holds skills that must **not** live here (see below), and per-skill links
+let those sit alongside untouched.
+
+## Skills not linked
+
+- **`agent-browser`** — deliberately **not** linked, so it does not clutter the
+  skill list freebuff offers. Its `SKILL.md` sets `hidden: true` and carries a
+  Claude-style `allowed-tools` key that freebuff ignores. Link it manually when
+  the browser workflow is needed:
+  `ln -s ~/Documentos/my-skills/agent-browser ~/.agents/skills/agent-browser`
+
+## Other harnesses
+
+Earlier revisions of this repo linked into Claude Code, Codex, opencode, Kimi
+and a `~/skills` alias. None of those directories exist on this machine, so
+everything here targets `~/.agents/skills` only. Add a row back only when that
+harness is actually installed again.
 
 ## Deliberately NOT in this repo
 
 - **`omarchy`, `diagnose-crash`** — package-owned, symlinked from
-  `/usr/share/omarchy/default/agents/skills/`. Owned by the omarchy package and
-  replaced on update.
-- **`oh-my-opencode-slim`** — opencode-only: the plugin (registered in
-  `~/.claude.json` telemetry aside, it runs solely inside opencode) and its
-  config skill live in `~/.config/opencode/skills/` as a real directory, not
-  shared through `~/.claude/skills`.
+  `/usr/share/omarchy/default/agents/skills/`. Replaced on package update.
 - **`assess-team`, `assess-partners`** — their own git repos, hosted on a
   private remote. **This repo is public**; assessment methodology, templates
   and reports must not be published here. The seven `assess-*` skills are
   nested inside `assess-team/skills/`.
 - **`.system`** — Codex-internal.
-- Vendor bundles: `~/.grok/bundled/skills`, `~/.config/crush/anthropic_skills/`,
-  `~/.gemini/antigravity-cli/builtin/skills`.
 
 ## External components (inventory + update procedure)
 
-Third-party skills and plugins installed around this repo. None of them
-auto-update; re-check occasionally.
+Third-party skills installed around this repo. None of them auto-update;
+re-check occasionally.
 
 | Component | Source | Where it lives | Update procedure |
 | --- | --- | --- | --- |
-| humanizer | [blader/humanizer](https://github.com/blader/humanizer) | vendored in this repo (`humanizer/`) | re-pull upstream, strip `.git`, run `python3 humanizer/scripts/validate-package.py` |
+| humanizer | [blader/humanizer](https://github.com/blader/humanizer) | vendored in this repo (`humanizer/`), symlinked into `~/.agents/skills` | re-pull upstream, strip `.git`, run `python3 humanizer/scripts/validate-package.py` |
 | simplify | adapted from Addy Osmani's [agent-skills](https://github.com/addyosmani/agent-skills) | this repo (`simplify/`) | one-time adaptation; diff upstream manually when it drifts |
-| codemap | oh-my-opencode-slim heritage | this repo | local fork — no upstream sync |
-| oh-my-opencode-slim | npm `oh-my-opencode-slim` | opencode plugin (`~/.config/opencode/opencode.json`) + config skill in `~/.config/opencode/skills/` | `opencode plugin oh-my-opencode-slim` run from a non-repo dir (it writes local scope otherwise), restart opencode |
-| opencode-openai-codex-auth | npm | opencode plugin | same as above |
-| agent-browser | npm `agent-browser` (mise node global) | CLI + SKILL.md vendored in this repo (`agent-browser/`), symlinked from `~/.config/opencode/skills` | `npm i -g agent-browser@latest`, then copy the package's `skills/agent-browser/SKILL.md` over `agent-browser/SKILL.md` in this repo |
-| Claude Code plugins (clangd-lsp, frontend-design, rust-analyzer-lsp, typescript-lsp) | claude-plugins-official | `~/.claude.json` | `claude plugin update <name>` |
-| Claude synced skills (skill-creator, docs, pdf, …) | claude.ai cloud sync | `~/.claude/skills/synced/` | managed by account sync |
-| omarchy, diagnose-crash | omarchy package | symlinks into `/usr/share/omarchy/default/agents/skills/` | omarchy system updates |
-| Grok / crush / Antigravity bundled skills | ship with the tool | `~/.grok/bundled/skills`, `~/.config/crush/anthropic_skills/`, `~/.gemini/antigravity-cli/builtin/skills` | update the tool |
+| codemap | oh-my-opencode-slim heritage | this repo (`codemap/`) | local fork — no upstream sync |
+| agent-browser | npm `agent-browser` (mise node global) | CLI global + `SKILL.md` vendored here (`agent-browser/`); not linked into `~/.agents/skills` | `npm i -g agent-browser@latest`, then copy the package's `skills/agent-browser/SKILL.md` over `agent-browser/SKILL.md` |
 
-Last checked 2026-09-17 — humanizer 3.0.0 (up to date), oh-my-opencode-slim
-2.2.21 stable (beta line 3.0.0-beta.13 available), opencode-openai-codex-auth
-4.4.0, agent-browser 0.38.1, all four Claude plugins latest.
+Last checked 2026-12-10 — humanizer 3.0.0, freebuff 0.2.38, ai-memory 3.7.1
+(`ai-memory` MCP server already registered in `~/.agents/mcp.json`).
 
 ## Notes & Assessments
 
@@ -87,11 +90,23 @@ be committed here — the repo is public.
 ## Adding a skill
 
 ```sh
-mkdir ~/Projects/my-skills/<name>          # add SKILL.md
-for h in ~/.claude/skills ~/.agents/skills ~/.codex/skills ~/opencode/.opencode/skills; do
-  ln -s ~/Projects/my-skills/<name> "$h/<name>"
-done
+mkdir -p ~/Documentos/my-skills/NOME        # add SKILL.md inside
+ln -s ~/Documentos/my-skills/NOME ~/.agents/skills/NOME
 ```
 
-Harnesses read `SKILL.md` at startup, so restart a running agent to pick up a
-newly added skill.
+Then open a new freebuff session so the skill is discovered. Do not link into
+`~/.claude/skills`, `~/.codex/skills`, or `~/.config/opencode/skills` on this
+machine: those directories do not exist.
+
+## Health check
+
+```sh
+# every entry in the skills root must resolve
+for p in ~/.agents/skills/*; do [ -e "$p" ] || printf 'broken: %s\n' "$p"; done
+
+# which repo skills are visible to freebuff
+for d in ~/Documentos/my-skills/*/SKILL.md; do
+  n=$(basename "$(dirname "$d")")
+  [ -e "$HOME/.agents/skills/$n" ] || printf 'not linked: %s\n' "$n"
+done
+```

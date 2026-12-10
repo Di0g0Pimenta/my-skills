@@ -14,6 +14,6 @@ Adapted from Addy Osmani's
 
 ## Installation
 
-Lives in the `my-skills` master repo and is symlinked into each harness's
-skills directory (Claude Code, Codex, opencode, shared `.agents`). See the
-repo README for the linking recipe.
+Lives in the `my-skills` master repo (`~/Documentos/my-skills/simplify`) and is
+symlinked into `~/.agents/skills/simplify`, which is where freebuff discovers
+skills. See the repo README for the linking recipe and the health check.

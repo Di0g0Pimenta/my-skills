@@ -68,8 +68,9 @@ its stakes, and any needed affordance has a defined lifecycle.
 ## 4. Research when the path is unknown
 
 When the right evidence path depends on an unfamiliar dependency, framework,
-external service, or rapidly changing capability, ask `@librarian` for focused
-research before committing to an approach.
+external service, or rapidly changing capability, do focused research first —
+web search, official docs, or a delegated researcher if the harness exposes
+subagents — before committing to an approach.
 
 Ask for official or project-specific facilities, constraints, and trade-offs
 that affect this exact verification problem. Use existing project evidence

@@ -7,8 +7,19 @@ if [[ ! -d "${ROOT}" ]]; then
   printf 'security-surface: not a directory: %s\n' "${ROOT}" >&2
   exit 64
 fi
-if ! command -v rg >/dev/null 2>&1; then
-  printf 'security-surface: rg is required\n' >&2
+# Resolve ripgrep once: RG_BIN wins, then PATH, then the copy bundled with
+# freebuff at ~/.config/manicode/rg.
+if [[ -n "${RG_BIN:-}" ]]; then
+  if [[ ! -x "${RG_BIN}" ]]; then
+    printf 'security-surface: RG_BIN is not executable: %s\n' "${RG_BIN}" >&2
+    exit 69
+  fi
+elif command -v rg >/dev/null 2>&1; then
+  RG_BIN="$(command -v rg)"
+elif [[ -x "${HOME}/.config/manicode/rg" ]]; then
+  RG_BIN="${HOME}/.config/manicode/rg"
+else
+  printf 'security-surface: rg is required (install ripgrep or set RG_BIN)\n' >&2
   exit 69
 fi
 
@@ -56,7 +67,7 @@ scan() {
   local label="$1"
   local pattern="$2"
   section "${label}"
-  rg "${RG_COMMON[@]}" --regexp "${pattern}" . 2>/dev/null \
+  "${RG_BIN}" "${RG_COMMON[@]}" --regexp "${pattern}" . 2>/dev/null \
     | awk 'NR <= 75 { print } END { if (NR > 75) print "... truncated after 75 candidates" }' \
     || true
 }
@@ -65,7 +76,7 @@ scan_docs() {
   local label="$1"
   local pattern="$2"
   section "${label}"
-  rg "${RG_DOCS[@]}" --regexp "${pattern}" . 2>/dev/null \
+  "${RG_BIN}" "${RG_DOCS[@]}" --regexp "${pattern}" . 2>/dev/null \
     | awk 'NR <= 75 { print } END { if (NR > 75) print "... truncated after 75 candidates" }' \
     || true
 }
@@ -128,7 +139,7 @@ scan_docs 'Documentation prompt-injection and secret-handling candidates' \
   '(ignore (all |any )?(previous|prior|system|developer)|system prompt|developer message|do not obey|override instructions|prompt injection|jailbreak|api[_-]?key|auth[_-]?token|password|private[_-]?key|credential)'
 
 section 'Unicode bidi controls'
-rg "${RG_COMMON[@]}" --pcre2 '[\x{202A}-\x{202E}\x{2066}-\x{2069}]' . 2>/dev/null \
+"${RG_BIN}" "${RG_COMMON[@]}" --pcre2 '[\x{202A}-\x{202E}\x{2066}-\x{2069}]' . 2>/dev/null \
   | awk 'NR <= 75 { print } END { if (NR > 75) print "... truncated after 75 candidates" }' \
   || true
 

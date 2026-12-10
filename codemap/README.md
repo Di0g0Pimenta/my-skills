@@ -6,9 +6,9 @@ Repository understanding and hierarchical codemap generation.
 
 Codemap helps orchestrators map and understand codebases by:
 
-1. Selecting relevant code/config files using LLM judgment
+1. Selecting relevant code/config files using agent judgment
 2. Creating `.slim/codemap.json` for change tracking
-3. Generating empty `codemap.md` templates for fixers to fill in
+3. Generating empty `codemap.md` templates for the writing pass to fill in
 
 Legacy `.slim/cartography.json` state is migrated to `.slim/codemap.json` automatically.
 
@@ -56,6 +56,6 @@ Empty templates created in each folder for fixers to fill with:
 
 ## Installation
 
-Lives in the `my-skills` master repo and is symlinked into each harness's
-skills directory (Claude Code, Codex, opencode, shared `.agents`). See the
-repo README for the linking recipe.
+Lives in the `my-skills` master repo (`~/Documentos/my-skills/codemap`) and is
+symlinked into `~/.agents/skills/codemap`, which is where freebuff discovers
+skills. See the repo README for the linking recipe and the health check.

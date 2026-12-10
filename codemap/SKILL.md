@@ -40,7 +40,7 @@ If neither file exists: Continue to Step 2 (Initialize).
 3. **Run codemap.mjs init**:
 
 ```bash
-node ~/.config/opencode/skills/codemap/scripts/codemap.mjs init \
+node ~/.agents/skills/codemap/scripts/codemap.mjs init \
   --root ./ \
   --include "src/**/*.ts" \
   --exclude "**/*.test.ts" --exclude "dist/**" --exclude "node_modules/**"
@@ -50,14 +50,14 @@ This creates:
 - `.slim/codemap.json` - File and folder hashes for change detection
 - Empty `codemap.md` files in all relevant subdirectories
 
-4. **Delegate codemap writing to Fixer agents** - Spawn one fixer per folder to read code and create or update its specific `codemap.md` file.
+4. **Write the codemaps folder by folder** - one agent per folder when the harness exposes subagents, otherwise one folder at a time. Each pass reads the code and creates or updates that folder's `codemap.md`.
 
 ### Step 3: Detect Changes (If state already exists)
 
 1. **Run codemap.mjs changes** to see what changed:
 
 ```bash
-node ~/.config/opencode/skills/codemap/scripts/codemap.mjs changes \
+node ~/.agents/skills/codemap/scripts/codemap.mjs changes \
   --root ./
 ```
 
@@ -67,11 +67,11 @@ node ~/.config/opencode/skills/codemap/scripts/codemap.mjs changes \
    - Modified files
    - Affected folders
 
-3. **Only update affected codemaps** - Spawn one fixer per affected folder to update its `codemap.md`.
+3. **Only update affected codemaps** - one pass per affected folder, updating only its `codemap.md`.
 4. **Run update** to save new state:
 
 ```bash
-node ~/.config/opencode/skills/codemap/scripts/codemap.mjs update \
+node ~/.agents/skills/codemap/scripts/codemap.mjs update \
   --root ./
 ```
 
@@ -85,7 +85,7 @@ Once all specific directories are mapped, the Orchestrator must create or update
 
 ### Step 5: Register Codemap in AGENTS.md
 
-**OpenCode auto-loads `AGENTS.md` into agent context on every session.** To ensure agents automatically discover and use the codemap, update (or create) `AGENTS.md` at the repo root:
+**freebuff loads the project's `AGENTS.md` into agent context on every session.** To ensure agents automatically discover and use the codemap, update (or create) `AGENTS.md` at the repo root:
 
 1. If `AGENTS.md` already exists and already contains a `## Repository Map` section, **skip this step** — the reference is already set up.
 2. If `AGENTS.md` exists but has no `## Repository Map` section, **append** the section below.
@@ -108,7 +108,7 @@ This is idempotent — repeated codemap runs will detect the existing section an
 
 ## Codemap Content
 
-Fixers are responsible for writing `codemap.md` files during this workflow. Use precise technical terminology to document the implementation:
+The writing pass is responsible for the `codemap.md` files in this workflow. Use precise technical terminology to document the implementation:
 
 - **Responsibility** - Define the specific role of this directory using standard software engineering terms (e.g., "Service Layer", "Data Access Object", "Middleware").
 - **Design Patterns** - Identify and name specific patterns used (e.g., "Observer", "Singleton", "Factory", "Strategy"). Detail the abstractions and interfaces.
@@ -118,46 +118,47 @@ Fixers are responsible for writing `codemap.md` files during this workflow. Use 
 Example codemap:
 
 ```markdown
-# src/agents/
+# src/parser/
 
 ## Responsibility
-Defines agent personalities and manages their configuration lifecycle.
+Turns raw input text into the structured records the rest of the pipeline
+consumes. No I/O, no logging, no persistence.
 
 ## Design
-Each agent is a prompt + permission set. Config system uses:
-- Default prompts (orchestrator.ts, explorer.ts, etc.)
-- User overrides from ~/.config/opencode/oh-my-opencode-slim.json
-- Permission wildcards for skill/MCP access control
+- Pure functions with the tokenizer injected, so tests can substitute a stub.
+- `Tokenizer` strategy is the only seam; everything else is module-local.
+- Errors are returned as values, not thrown, so the caller decides the policy.
 
 ## Flow
-1. Plugin loads → calls getAgentConfigs()
-2. Reads user config preset
-3. Merges defaults with overrides
-4. Applies permission rules (wildcard expansion)
-5. Returns agent configs to OpenCode
+1. `parse(source)` normalises line endings and strips comments.
+2. The injected tokenizer splits each line into tokens.
+3. `buildRecord(tokens)` validates field count and returns either a record or
+   a typed parse error.
+4. Callers map errors to user-facing messages; the parser never formats output.
 
 ## Integration
-- Consumed by: Main plugin (src/index.ts)
-- Depends on: Config loader, skills registry
+- Consumed by: `src/ingest/reader.ts`
+- Depends on: `src/parser/tokenizer.ts`
 ```
 
 Example **Root Codemap (Atlas)**:
 
 ```markdown
-# Repository Atlas: oh-my-opencode-slim
+# Repository Atlas: billing-service
 
 ## Project Responsibility
-A high-performance, low-latency agent orchestration plugin for OpenCode, focusing on specialized sub-agent delegation and multiplexer-assisted child sessions.
+Accepts usage events from internal producers, prices them, and exposes the
+resulting invoices to the back office. One deployable, one database.
 
 ## System Entry Points
-- `src/index.ts`: Plugin initialization and OpenCode integration.
-- `package.json`: Dependency manifest and build scripts.
-- `oh-my-opencode-slim.json`: User configuration schema.
+- `src/server.ts`: HTTP bootstrap, routes, middleware wiring.
+- `src/workers/ingest.ts`: queue consumer that writes priced events.
+- `package.json`: dependency manifest and the `build`/`test`/`lint` scripts.
 
 ## Directory Map (Aggregated)
 | Directory | Responsibility Summary | Detailed Map |
 |-----------|------------------------|--------------|
-| `src/agents/` | Defines agent personalities (Orchestrator, Explorer) and manages model routing. | [View Map](src/agents/codemap.md) |
-| `src/features/` | Core logic for tmux integration and session state. | [View Map](src/features/codemap.md) |
-| `src/config/` | Implements the configuration loading pipeline and environment variable injection. | [View Map](src/config/codemap.md) |
+| `src/parser/` | Pure parsing of producer payloads into typed records. | [View Map](src/parser/codemap.md) |
+| `src/pricing/` | Rate tables and the pricing rules applied per event. | [View Map](src/pricing/codemap.md) |
+| `src/http/` | Route handlers, authentication, and request validation. | [View Map](src/http/codemap.md) |
 ```

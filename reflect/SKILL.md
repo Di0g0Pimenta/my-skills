@@ -19,7 +19,7 @@ Use Reflect when the user asks to:
 - run `/reflect` or `/reflect <focus>`;
 - learn from recent sessions or repeated workflows;
 - find work they keep doing manually;
-- improve their oh-my-opencode-slim setup based on actual usage using oh-my-opencode-slim skill;
+- improve this machine's freebuff setup — skills, `~/.agents.md`, `~/.agents/mcp.json` — based on actual usage;
 - review whether a recurring process should become a reusable playbook;
 - turn repeated workflow friction into a safer future default.
 
@@ -38,20 +38,19 @@ Required behavior:
 - treat "create nothing" as a successful result when evidence is weak;
 - ask before changing prompts, skills, commands, agents, MCP access, or config;
 - avoid duplicating existing assets;
-- explain restart requirements for OpenCode config, prompt, agent, skill, MCP, or
-  plugin changes.
+- explain when a change only takes effect in a new freebuff session.
 
 ## Evidence Sources
 
 Use available evidence in this order:
 
 1. Current conversation and explicit user instructions.
-2. Project-local guidance and memories, such as `AGENTS.md`, `.opencode/`,
+2. Project-local guidance and memories, such as `AGENTS.md`, `.agents/`,
    `.slim/`, notes, checkpoints, task progress files, and codemaps.
-3. Existing skills, commands, agents, prompt overrides, MCP permissions, and
-   oh-my-opencode-slim configuration.
-4. Recent OpenCode logs or session artifacts if they are available and safe to
-   inspect.
+3. Existing skills in `~/.agents/skills`, global rules in `~/.agents.md`, and
+   MCP servers registered in `~/.agents/mcp.json`.
+4. Recent freebuff session artifacts under `~/.config/manicode/projects/NAME/`
+   if they are available and safe to inspect.
 5. External docs only when a proposed workflow depends on a third-party tool or
    library whose behavior needs confirmation.
 
@@ -64,8 +63,8 @@ asks and the workflow requires it.
 Reflect can be triggered directly:
 
 ```text
-/reflect
-/reflect release workflow and checks
+reflect
+reflect release workflow and checks
 ```
 
 With no arguments, review recent work broadly. With arguments, focus the review
@@ -76,11 +75,10 @@ it.
 
 Before proposing anything, identify what already exists:
 
-- bundled and user-installed skills;
-- custom agents and their `orchestratorPrompt` guidance;
-- custom commands;
-- prompt overrides and append files;
-- active oh-my-opencode-slim preset, model routing, skills, and MCP permissions;
+- skills in `~/.agents/skills` (each one a symlink into the skills repo);
+- global rules in `~/.agents.md` and project-level `AGENTS.md` files;
+- MCP servers registered in `~/.agents/mcp.json`;
+- helper scripts shipped inside a skill's `scripts/` directory;
 - project playbooks, docs, codemaps, and local workflow notes.
 
 If an existing asset already covers the candidate, recommend extending or using
@@ -119,16 +117,17 @@ Only recommend creating or changing assets when confidence is high.
 
 Pick the least powerful form that solves the repeated problem:
 
-- **Prompt/config rule:** a small behavior change to an existing agent.
 - **Skill:** reusable workflow guidance for a task shape.
-- **Command:** a repeatable manual trigger with stable inputs.
-- **Custom agent:** a distinct specialist lane with clear delegation rules.
-- **MCP/tool permission change:** a safe access adjustment for an existing agent.
+- **Skill script:** a small deterministic helper that replaces a repeated manual
+  command sequence.
+- **Global or project rule:** a durable constraint in `~/.agents.md` or
+  `AGENTS.md`.
+- **MCP server change:** a capability or a safer scope in `~/.agents/mcp.json`.
 - **Project playbook/doc:** human-readable process guidance when automation is too
   heavy.
 - **Skip:** weak, one-off, ambiguous, sensitive, or already-covered work.
 
-Avoid creating custom agents when a prompt rule or skill is enough. Avoid skills
+Avoid new MCP servers when a prompt rule or skill is enough. Avoid skills
 when a short project playbook is enough. Avoid config changes when the benefit is
 unclear.
 
@@ -188,6 +187,6 @@ yet.
 - Do not overfit to a single session unless the user explicitly asks for that
   exact reusable workflow.
 - Do not use private or sensitive material as examples in generated assets.
-- When config, prompt, agent, skill, MCP, or plugin files change, tell the user:
-  "This should apply on the next OpenCode run; restart OpenCode if you need it
-  immediately."
+- When config, prompt, skill, or MCP files change, tell the user:
+  "This should apply on the next freebuff session; start a new session if you
+  need it immediately."

@@ -53,7 +53,7 @@
    mkdir -p ~/Documentos/novo-projeto && cd ~/Documentos/novo-projeto && git init
    ```
 2. Abra o `freebuff` e peça para preparar o contrato local antes de escrever código:
-   > `Crie o arquivo AGENTS.md na raiz deste projeto definindo a stack, os comandos de build, testes e lint, além das regras de escopo. Inicialize a memória do projeto no ai-memory.`
+   > `Crie o arquivo AGENTS.md na raiz deste projeto definindo a stack, os comandos de build, testes e lint, além das regras de escopo.`
 3. Planeje a primeira entrega antes de codar:
    > `Run verification-planning para definir como vamos validar a primeira funcionalidade antes de implementar.`
 
@@ -100,11 +100,93 @@ Isso registra a lição no `AGENTS.md` do projeto ou atualiza a skill correspond
 
 ---
 
-## 5. Manutenção e Segurança
+## 5. Onde vivem as skills
 
+O `freebuff` lê as skills de **`~/.agents/skills`**. Cada entrada é um symlink
+para uma pasta deste repositório (`~/Documentos/my-skills/NOME`), pelo que uma
+edição aqui chega imediatamente a todas as ferramentas.
+
+* Regras globais do agente: `~/.agents.md`
+* Servidores MCP: `~/.agents/mcp.json`
+* Configuração e histórico do `freebuff`: `~/.config/manicode/`
+
+**Verificar se há links partidos:**
+
+```zsh
+for p in ~/.agents/skills/*; do [ -e "$p" ] || printf 'broken: %s\n' "$p"; done
+```
+
+**Verificar quais skills do repositório o `freebuff` vê:**
+
+```zsh
+for d in ~/Documentos/my-skills/*/; do
+  n=$(basename "$d")
+  [ -e "$HOME/.agents/skills/$n" ] || printf 'not linked: %s\n' "$n"
+done
+```
+
+O `agent-browser` fica deliberadamente fora da lista para não poluir o menu de
+skills. Para o activar: `ln -s ~/Documentos/my-skills/agent-browser ~/.agents/skills/agent-browser`.
+
+O `freebuff` lê as skills no arranque da sessão: depois de criar ou renomear
+uma, abra uma sessão nova.
+
+---
+
+## 6. Memória do projeto (ai-memory)
+
+O `ai-memory` já está instalado e **já está ligado ao `freebuff`** através de
+`~/.agents/mcp.json`, por isso não há nada para configurar: as ferramentas
+`memory_*` ficam disponíveis em qualquer sessão.
+
+| Componente | Caminho |
+| :--- | :--- |
+| Binário | `~/.local/bin/ai-memory` |
+| Serviço (systemd do utilizador) | `ai-memory.service` |
+| Servidor MCP HTTP | `http://127.0.0.1:49374/mcp` |
+| Dados (wiki, base de dados, config) | `~/.local/share/ai-memory` |
+
+**Se as ferramentas de memória não aparecerem**, o mais provável é o serviço
+estar parado:
+
+```zsh
+systemctl --user status ai-memory     # deve dizer "active (running)"
+systemctl --user start ai-memory      # se estiver parado
+ai-memory status                      # contagens, caminhos, versão
+```
+
+**Como usar no dia a dia**, sem comandos:
+
+> `Consulta a memória do ai-memory sobre [tema] antes de propor a alteração.`
+
+> `No fim, grava no ai-memory a decisão sobre [tema] e porquê.`
+
+Nota: a captura automática de sessões está configurada para outros CLIs
+(`~/.local/share/ai-memory/hooks/`), não para o `freebuff`. No `freebuff` a
+memória é usada **ativamente** pelo agente através das ferramentas MCP, não por
+hooks.
+
+---
+
+## 7. Manutenção e Segurança
+
+* **Diagnóstico do ambiente:** `freebuff doctor` quando algo parecer errado
+  (login, atualização, permissões).
 * **Isolamento no WSL:** Nunca rode `freebuff --trust-agents` na pasta `~/` ou em repositórios desconhecidos (você possui links simbólicos para `.aws`, `.azure` e `.ssh` na home).
 * **Issues não confiáveis:** Nunca copie comandos sugeridos no texto de uma Issue direto para o terminal.
-* **Atualizar suas skills com o repositório original:**
+* **Ripgrep:** não está instalado como pacote do sistema. O `freebuff` traz um
+  binário próprio em `~/.config/manicode/rg` e o `security-audit` usa-o
+  automaticamente. Para usar `rg` no terminal, instale com
+  `sudo pacman -S ripgrep` ou exporte `RG_BIN=~/.config/manicode/rg`.
+* **Atualizar as suas skills com o seu fork:**
   ```zsh
-  cd ~/Documentos/my-skills && git fetch upstream && git rebase upstream/master
+  cd ~/Documentos/my-skills && git pull --rebase origin master
+  ```
+* **Trazer novidades do repositório original** (o `upstream` é o repo do autor,
+  não o seu). Faça-o num branch à parte para não rebasar o seu trabalho em cima
+  de código alheio:
+  ```zsh
+  cd ~/Documentos/my-skills && git fetch upstream
+  git switch -c testar-upstream origin/master
+  git merge upstream/master
   ```

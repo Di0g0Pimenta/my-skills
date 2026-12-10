@@ -223,7 +223,7 @@ named `status` because it is read-only. Use `deploy_rc`:
 ```bash
 stash_created=0
 if ! git diff --quiet -- .ai-jail; then
-  git stash push -m opencode-temp-pr-bump-deploy -- .ai-jail
+  git stash push -m pr-bump-temp-deploy -- .ai-jail
   stash_created=1
 fi
 

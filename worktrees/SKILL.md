@@ -1,18 +1,19 @@
 ---
 name: worktrees
-description: Manage Git worktrees as OMO safe isolated coding lanes for complex, risky, or parallel work.
+description: Manage Git worktrees as safe isolated coding lanes for complex, risky, or parallel work.
 ---
 
 # Worktrees Orchestration Protocol
 
 The `worktrees` skill provides an opinionated, safe orchestration protocol for
-managing Git worktrees as isolated coding lanes. Its value is giving the Orchestrator a consistent OMO workflow for parallel agents, risky experiments, integration review, and cleanup.
+managing Git worktrees as isolated coding lanes. Its value is a consistent lane
+workflow for parallel agents, risky experiments, integration review, and cleanup.
 
 ## Core Contract
 
-This is an **orchestrator-only** workflow. Other specialists such as `@fixer`
-or `@designer` can be assigned tasks inside a worktree lane, but the
-Orchestrator owns lane planning, branch/path selection, file ownership,
+This is an **orchestrator-only** workflow. Specialist agents — where the harness
+exposes subagents — can be assigned work inside a worktree lane, but the
+orchestrator owns lane planning, branch/path selection, file ownership,
 delegation, diff validation, integration, and cleanup.
 
 All worktrees reside under the default path:
@@ -22,6 +23,10 @@ All worktrees reside under the default path:
 ```
 
 Do not create worktrees as sibling directories of the main repository.
+
+The `.slim/` prefix is a historical name inherited from the original harness. It
+is kept so the ignore rules already present in active projects keep working; do
+not rename it mid-project.
 
 ### State Tracking (`.slim/worktrees.json`)
 
@@ -65,7 +70,7 @@ following guards:
 - Check whether you are already in a linked worktree before creating one: compare `git rev-parse --git-dir` and `git rev-parse --git-common-dir` (resolved to physical paths), and guard against submodules with `git rev-parse --show-superproject-working-tree` (submodules also differ, so treat a submodule as a normal repo, not an existing worktree). Never nest a new worktree inside an already-isolated worktree.
 - Check the current branch, base branch, and dirty/uncommitted state.
 - Inspect the output of `git worktree list` to avoid path or branch conflicts.
-- Ensure the branch name (e.g. `omos/<slug>` or custom project convention) does not already exist locally or on remote.
+- Ensure the branch name (e.g. `wt/<slug>` or custom project convention) does not already exist locally or on remote.
 - Ensure `.slim/worktrees/` is ignored by Git before creating nested worktrees.
 
 ### 2. Mandatory User Confirmation
@@ -86,26 +91,29 @@ Before creating or cleaning lanes, inspect existing `.gitignore` and `.ignore`.
 Update the managed block in place when present; otherwise append it. Add only
 the missing exact lines below, never duplicate entries or modify unrelated
 rules. These blocks keep lane artifacts git-local while the `.ignore` allowlist
-keeps them readable to OpenCode.
+keeps them readable to ripgrep-based search.
+
+If a project still carries the older `# BEGIN my-skills worktrees`
+block, rewrite that block's markers in place instead of appending a second one.
 
 `.gitignore`:
 
 ```gitignore
-# BEGIN oh-my-opencode-slim worktrees
+# BEGIN my-skills worktrees
 .slim/worktrees/
 .slim/worktrees.json
-# END oh-my-opencode-slim worktrees
+# END my-skills worktrees
 ```
 
 `.ignore`:
 
 ```ignore
-# BEGIN oh-my-opencode-slim worktrees
+# BEGIN my-skills worktrees
 !.slim/
 !.slim/worktrees.json
 !.slim/worktrees/
 !.slim/worktrees/**
-# END oh-my-opencode-slim worktrees
+# END my-skills worktrees
 ```
 
 ---
@@ -114,7 +122,7 @@ keeps them readable to OpenCode.
 
 ### Phase 1: Planning & Setup
 1. Identify the task scope and determine a short `<slug>` for the worktree.
-2. Formulate a branch name. Default to `omos/<slug>` unless project/user conventions dictate otherwise.
+2. Formulate a branch name. Default to `wt/<slug>` unless project/user conventions dictate otherwise.
 3. Validate repository safety. Ask the user for confirmation to initialize the lane.
 4. Before creating the lane, ensure the managed ignore blocks are present using
    the Ignore File Setup rules above.
@@ -125,7 +133,7 @@ keeps them readable to OpenCode.
 6. Register the metadata in `.slim/worktrees.json`.
 
 ### Phase 2: Execution & Delegation
-1. Run all sub-agents with their working directory set strictly to the worktree
+1. Run each worker with its working directory set strictly to the worktree
    path, such as `.slim/worktrees/<slug>`.
 2. Do not modify the main checkout for lane work. Keep build, test, and edit
    operations isolated inside the lane.

@@ -498,10 +498,10 @@ what we changed and why; when replying to an inline GitHub review comment,
 reply in-thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`)
 rather than posting a top-level PR comment.
 
-When delegating any part of the audit to a reviewer subagent, do not pre-judge
-findings ("don't flag X", "at most Minor"), require a one-line "Declined to
-judge" entry for anything set aside, and forbid the reviewer from spawning
-nested subagents.
+When the harness exposes subagents and you delegate any part of the audit to a
+reviewer, do not pre-judge findings ("don't flag X", "at most Minor"), require a
+one-line "Declined to judge" entry for anything set aside, and forbid the
+reviewer from spawning nested subagents.
 
 **Soft blockers are ours.** Rebasing, conflict resolution, small or medium
 adjustments, missing tests/docs, and small decisions that are easy to make
