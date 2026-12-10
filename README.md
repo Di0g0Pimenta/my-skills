@@ -57,7 +57,7 @@ auto-update; re-check occasionally.
 | --- | --- | --- | --- |
 | humanizer | [blader/humanizer](https://github.com/blader/humanizer) | vendored in this repo (`humanizer/`) | re-pull upstream, strip `.git`, run `python3 humanizer/scripts/validate-package.py` |
 | simplify | adapted from Addy Osmani's [agent-skills](https://github.com/addyosmani/agent-skills) | this repo (`simplify/`) | one-time adaptation; diff upstream manually when it drifts |
-| codemap, clonedeps | oh-my-opencode-slim heritage | this repo | local forks — no upstream sync |
+| codemap | oh-my-opencode-slim heritage | this repo | local fork — no upstream sync |
 | oh-my-opencode-slim | npm `oh-my-opencode-slim` | opencode plugin (`~/.config/opencode/opencode.json`) + config skill in `~/.config/opencode/skills/` | `opencode plugin oh-my-opencode-slim` run from a non-repo dir (it writes local scope otherwise), restart opencode |
 | opencode-openai-codex-auth | npm | opencode plugin | same as above |
 | agent-browser | npm `agent-browser` (mise node global) | CLI + SKILL.md vendored in this repo (`agent-browser/`), symlinked from `~/.config/opencode/skills` | `npm i -g agent-browser@latest`, then copy the package's `skills/agent-browser/SKILL.md` over `agent-browser/SKILL.md` in this repo |

@@ -14,8 +14,11 @@ __pycache__/
 *.jpg
 *.jpeg
 
-# Credentials — this repo is PUBLIC. fact-check harness outputs and any
-# accidental secret material must never be committed.
+# WSL/NTFS alternate-data-stream leftovers from downloaded files
+*:Zone.Identifier
+
+# Credentials — this repo is PUBLIC. Any accidental secret material must
+# never be committed.
 .env
 .env.*
 *.key
@@ -23,5 +26,4 @@ __pycache__/
 *token*
 *secret*
 *credential*
-.fact-check/
 

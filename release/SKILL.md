@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut and publish a project release. Use when the user asks to release, cut, ship, publish, or tag a version ("release 2.1", "cut a minor", "ship a patch", "publish the release"), or finalize a changelog for a version. Not for oh-my-opencode-slim release candidates — that is release-smoke-test.
+description: Cut and publish a project release. Use when the user asks to release, cut, ship, publish, or tag a version ("release 2.1", "cut a minor", "ship a patch", "publish the release"), or finalize a changelog for a version.
 ---
 
 # Release
